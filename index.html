@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAA'D FUND — صندوق دعم رعد</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#151d32;--line:#293653;--muted:#9eabc4;--gold:#e8bd65}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2946,var(--bg) 55%);color:#f5f7fb;font-family:system-ui,Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:28px 16px 60px}.hero,.panel{background:#151d32;border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 14px 40px #0003}
+.hero{text-align:center}.tag{color:var(--gold);font-size:12px;letter-spacing:2px}.title{font-size:clamp(32px,8vw,52px);font-weight:900;margin:8px 0}.sub,.muted{color:var(--muted)}.total{font-size:34px;font-weight:800;color:var(--gold);margin:12px 0}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px}
+h2{font-size:19px;margin:0 0 16px}label{display:block;margin:12px 0 6px;color:#c9d3e7;font-size:14px}
+input,select,textarea{width:100%;background:#0d1426;border:1px solid var(--line);border-radius:12px;padding:13px;color:white;font:inherit}
+textarea{resize:vertical;min-height:78px}button{width:100%;margin-top:16px;border:0;border-radius:12px;padding:14px;background:var(--gold);color:#17130a;font-weight:800;font-size:16px;cursor:pointer}
+.note{font-size:12px;color:var(--muted);line-height:1.7}.donor{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.donor:last-child{border:0}.amount{color:var(--gold);font-weight:800;white-space:nowrap}.message{color:var(--muted);font-size:13px;margin-top:4px}.empty{text-align:center;color:var(--muted);padding:20px}
+</style>
+</head>
+<body><main>
+<section class="hero">
+ <div class="tag">THE OFFICIAL UNOFFICIAL FUND</div>
+ <div class="title">RAA'D FUND</div>
+ <div class="sub">صندوق دعم رعد — لأن الطموح يحتاج تمويل… ولو وهمي</div>
+ <div class="total" id="total">$0.00</div>
+ <div class="stats"><span class="pill" id="count">0 متبرع</span><span class="pill">تبرعات خيالية 100%</span></div>
+</section>
+<section class="panel">
+ <h2>ساهم في صناعة تاريخ رعد</h2>
+ <form id="form">
+  <label for="name">اسم المتبرع</label><input id="name" maxlength="28" placeholder="اكتب اسمك" required>
+  <label for="amount">المبلغ</label><input id="amount" type="number" min="1" max="1000000" step="0.01" placeholder="مثلاً 25" required>
+  <label for="currency">العملة</label><select id="currency"><option value="USD">دولار أمريكي ($)</option><option value="SAR">ريال سعودي (ر.س)</option></select>
+  <label for="message">رسالة إلى رعد (اختياري)</label><textarea id="message" maxlength="160" placeholder="استثمرها بحكمة يا رعد..."></textarea>
+  <button type="submit">إرسال التبرع الوهمي</button>
+ </form>
+ <p class="note">للمزاح فقط. لا توجد مدفوعات أو تحويلات مالية. هذه النسخة التجريبية تحفظ البيانات على نفس الجهاز فقط؛ حتى تظهر التبرعات نفسها للجميع، اربطها بقاعدة بيانات مشتركة كما هو موضح في README.</p>
+</section>
+<section class="panel"><h2>آخر الداعمين</h2><div id="donors" class="empty">لا توجد تبرعات بعد. كن أول داعم!</div></section>
+</main>
+<script>
+const key='raad-fund-demo-v1';
+let donors=JSON.parse(localStorage.getItem(key)||'[]');
+const fmt=(n,c)=>new Intl.NumberFormat('en-US',{style:'currency',currency:c}).format(n);
+function render(){
+ const totalUSD=donors.reduce((s,d)=>s+(d.currency==='USD'?d.amount:d.amount/3.75),0);
+ document.getElementById('total').textContent=fmt(totalUSD,'USD');
+ document.getElementById('count').textContent=donors.length+' متبرع';
+ const el=document.getElementById('donors');
+ if(!donors.length){el.className='empty';el.textContent='لا توجد تبرعات بعد. كن أول داعم!';return}
+ el.className='';
+ el.innerHTML=[...donors].reverse().map(d=>`<div class="donor"><div><strong>${escapeHTML(d.name)}</strong><div class="message">${escapeHTML(d.message||'دعم معنوي لرعد')}</div></div><div class="amount">${fmt(d.amount,d.currency)}</div></div>`).join('');
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ donors.push({name:document.getElementById('name').value.trim(),amount:Number(document.getElementById('amount').value),currency:document.getElementById('currency').value,message:document.getElementById('message').value.trim()});
+ localStorage.setItem(key,JSON.stringify(donors));e.target.reset();render();
+});
+render();
+</script></body></html>
